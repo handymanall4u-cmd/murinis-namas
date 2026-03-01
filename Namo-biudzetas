@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Čekiai / Sąskaitos – statybų apskaita</title>
+  <style>
+    :root{
+      --bg:#0b1118; --card:#121a24; --line:#1f2a38;
+      --text:#e8eefc; --muted:#9fb0c7; --accent:#4da3ff;
+      --danger:#ff5a6b; --ok:#4caf50; --warn:#f7c948;
+      --shadow: 0 8px 30px rgba(0,0,0,.35);
+      --r:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      line-height:1.35;
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background:rgba(11,17,24,.86);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--line);
+      padding:14px 14px 10px;
+    }
+    .title{display:flex; align-items:center; gap:10px}
+    .title h1{font-size:18px; margin:0}
+    .title .sub{color:var(--muted); font-size:12px}
+    main{padding:14px; max-width:980px; margin:0 auto; display:grid; gap:12px}
+    .card{
+      background:var(--card); border:1px solid var(--line);
+      border-radius:var(--r); box-shadow:var(--shadow);
+      padding:14px;
+    }
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .grid{display:grid; gap:10px}
+    .grid2{grid-template-columns: repeat(2, minmax(0,1fr))}
+    .grid3{grid-template-columns: repeat(3, minmax(0,1fr))}
+    @media (max-width:720px){
+      .grid2,.grid3{grid-template-columns: 1fr}
+    }
+    label{display:grid; gap:6px; font-size:12px; color:var(--muted)}
+    input, select, textarea{
+      width:100%;
+      background:#0f1722; color:var(--text);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px 12px;
+      outline:none;
+    }
+    textarea{min-height:70px; resize:vertical}
+    input[type="file"]{padding:10px}
+    button{
+      border:0; border-radius:12px; padding:10px 12px;
+      background:#263445; color:var(--text);
+      cursor:pointer; font-weight:700;
+      border:1px solid var(--line);
+    }
+    button.primary{background:var(--accent); color:#061019; border-color:transparent}
+    button.danger{background:rgba(255,90,107,.12); color:#ffd0d6; border-color:rgba(255,90,107,.35)}
+    button.ghost{background:transparent}
+    button:disabled{opacity:.55; cursor:not-allowed}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--line); color:var(--muted); font-size:12px;
+      background:rgba(255,255,255,.03);
+    }
+    .hr{height:1px; background:var(--line); margin:10px 0}
+    .kpi{display:flex; gap:10px; flex-wrap:wrap}
+    .kpi .box{
+      flex:1 1 210px;
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+    }
+    .kpi .box .v{font-size:20px; font-weight:900}
+    .kpi .box .k{font-size:12px; color:var(--muted)}
+    .list{display:grid; gap:10px}
+    .item{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      background:rgba(255,255,255,.02);
+      display:grid; gap:8px;
+    }
+    .item .top{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+    .item .name{font-weight:900}
+    .item .meta{color:var(--muted); font-size:12px}
+    .item .actions{display:flex; gap:8px; flex-wrap:wrap}
+    .item a{color:var(--accent); text-decoration:none; font-weight:800}
+    .tag{
+      font-size:11px; padding:4px 8px; border-radius:999px;
+      border:1px solid var(--line); color:var(--muted);
+      background:rgba(255,255,255,.03);
+    }
+    .toast{
+      position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+      background:#0f1722; border:1px solid var(--line);
+      color:var(--text); padding:10px 12px; border-radius:999px;
+      box-shadow: var(--shadow);
+      display:none;
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+      z-index: 100;
+    }
+    .mono{font-family: ui-monospace, monospace}
+    .small{font-size:12px; color:var(--muted)}
+  </style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <div style="font-size:20px">🧾</div>
+    <div>
+      <h1>Čekiai / Sąskaitos</h1>
+      <div class="sub">Vietinė apskaita tavo telefone</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="grid grid3">
+      <label>Data <input id="date" type="date"></label>
+      <label>Suma (€) <input id="amount" type="text" inputmode="decimal" placeholder="pvz. 34.50"></label>
+      <label>Kategorija
+        <select id="category">
+          <option value="Medžiagos">Medžiagos</option>
+          <option value="Darbas">Darbas</option>
+          <option value="Įrankiai">Įrankiai</option>
+          <option value="Transportas">Transportas</option>
+          <option value="Nuoma">Nuoma</option>
+          <option value="Kitos">Kitos</option>
+        </select>
+      </label>
+      <label>Pardavėjas <input id="vendor" type="text" placeholder="pvz. Senukai"></label>
+      <label>Tipas
+        <select id="docType">
+          <option value="Čekis">Čekis</option>
+          <option value="Sąskaita faktūra">Sąskaita faktūra</option>
+          <option value="Kita">Kita</option>
+        </select>
+      </label>
+      <label>Failas <input id="file" type="file" accept="image/*,application/pdf" /></label>
+    </div>
+    <label style="margin-top:10px">Pastabos <textarea id="note" placeholder="Ką pirkome?"></textarea></label>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="btnSave">➕ Išsaugoti</button>
+      <button class="ghost" id="btnClearForm">Išvalyti</button>
+      <span class="pill">📦 DB: <span id="dbState">...</span></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <input id="search" type="text" placeholder="Paieška..." style="flex:1">
+      <div class="row">
+        <button id="btnExport">Eksportas</button>
+        <button id="btnImport">Importas</button>
+        <input id="importFile" type="file" accept="application/json" style="display:none">
+      </div>
+    </div>
+    <div class="hr"></div>
+    <div class="kpi">
+      <div class="box"><div class="v" id="kpiCount">0</div><div class="k">Kiekis</div></div>
+      <div class="box"><div class="v" id="kpiSum">0.00 €</div><div class="k">Suma</div></div>
+    </div>
+    <div class="hr"></div>
+    <div class="list" id="list"></div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let db = null;
+const STORE = "receipts";
+let activeUrls = []; // Saugome URL nuorodas, kad galėtume jas išvalyti
+
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(()=> t.style.display="none", 2500);
+}
+
+function clearUrls() {
+  activeUrls.forEach(url => URL.revokeObjectURL(url));
+  activeUrls = [];
+}
+
+async function openDB(){
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("murinis_db", 1);
+    req.onupgradeneeded = (e) => {
+      e.target.result.createObjectStore(STORE, { keyPath:"id", autoIncrement:true });
+    };
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+async function getAll(){
+  const tx = db.transaction(STORE, "readonly");
+  return new Promise(res => {
+    tx.objectStore(STORE).getAll().onsuccess = (e) => res(e.target.result || []);
+  });
+}
+
+function renderList(items){
+  clearUrls(); // Svarbu atminties valymui
+  const q = ($("search").value || "").toLowerCase();
+  const listEl = $("list");
+  listEl.innerHTML = "";
+
+  const filtered = items
+    .filter(r => (r.vendor + r.note).toLowerCase().includes(q))
+    .sort((a,b) => b.createdAt - a.createdAt);
+
+  let total = 0;
+  filtered.forEach(r => {
+    total += (r.amount || 0);
+    const url = URL.createObjectURL(r.fileBlob);
+    activeUrls.push(url);
+
+    const el = document.createElement("div");
+    el.className = "item";
+    el.innerHTML = `
+      <div class="top">
+        <div>
+          <div class="name">${r.vendor || 'Be pavadinimo'} <span class="tag">${r.category}</span></div>
+          <div class="meta">${r.date} • <b>${r.amount.toFixed(2)} €</b></div>
+        </div>
+        <div class="actions">
+          <a href="${url}" target="_blank">Atidaryti</a>
+          <button class="danger" onclick="deleteItem(${r.id})">Trinti</button>
+        </div>
+      </div>
+    `;
+    listEl.appendChild(el);
+  });
+
+  $("kpiCount").textContent = filtered.length;
+  $("kpiSum").textContent = total.toFixed(2) + " €";
+}
+
+async function deleteItem(id){
+  if(!confirm("Tikrai?")) return;
+  const tx = db.transaction(STORE, "readwrite");
+  tx.objectStore(STORE).delete(id).onsuccess = () => refresh();
+}
+
+async function refresh(){
+  const all = await getAll();
+  renderList(all);
+}
+
+$("btnSave").onclick = async () => {
+  const f = $("file").files[0];
+  if(!f) return toast("Pridėkite failą!");
+
+  // Sutvarkome sumą (pakeičiame kablelį į tašką)
+  const rawAmt = $("amount").value.replace(',', '.');
+  const amt = parseFloat(rawAmt);
+  if(isNaN(amt)) return toast("Neteisinga suma!");
+
+  const rec = {
+    createdAt: Date.now(),
+    date: $("date").value || new Date().toISOString().split('T')[0],
+    amount: amt,
+    category: $("category").value,
+    vendor: $("vendor").value.trim(),
+    note: $("note").value.trim(),
+    fileBlob: f,
+    fileType: f.type,
+    fileName: f.name
+  };
+
+  const tx = db.transaction(STORE, "readwrite");
+  tx.objectStore(STORE).add(rec).onsuccess = () => {
+    toast("Išsaugota! ✅");
+    $("amount").value = "";
+    $("vendor").value = "";
+    $("file").value = "";
+    refresh();
+  };
+};
+
+// Eksportas / Importas su Base64 fiksavimu
+$("btnExport").onclick = async () => {
+  const all = await getAll();
+  const encoded = await Promise.all(all.map(async r => {
+    const reader = new FileReader();
+    const b64 = await new Promise(res => {
+      reader.onload = () => res(reader.result.split(',')[1]);
+      reader.readAsDataURL(r.fileBlob);
+    });
+    return { ...r, fileBlob: null, fileBase64: b64 };
+  }));
+  
+  const blob = new Blob([JSON.stringify(encoded)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "atsarginė_kopija.json";
+  a.click();
+};
+
+$("btnImport").onclick = () => $("importFile").click();
+$("importFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const data = JSON.parse(await file.text());
+  const tx = db.transaction(STORE, "readwrite");
+  const store = tx.objectStore(STORE);
+  
+  data.forEach(item => {
+    const bytes = atob(item.fileBase64);
+    const buf = new Uint8Array(bytes.length);
+    for(let i=0; i<bytes.length; i++) buf[i] = bytes.charCodeAt(i);
+    item.fileBlob = new Blob([buf], {type: item.fileType});
+    delete item.fileBase64;
+    delete item.id; // Sukurti naujus ID
+    store.add(item);
+  });
+  tx.oncomplete = () => { toast("Importuota! ✅"); refresh(); };
+};
+
+$("search").oninput = refresh;
+$("btnClearForm").onclick = () => { $("vendor").value = ""; $("amount").value = ""; $("note").value = ""; };
+
+(async () => {
+  db = await openDB();
+  $("dbState").textContent = "OK";
+  $("date").value = new Date().toISOString().split('T')[0];
+  refresh();
+})();
+</script>
+</body>
+</html>
